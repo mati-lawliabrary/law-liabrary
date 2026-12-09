@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Law Library - የኢትዮጵያ ህግ ማህደር</title>
+    <style>
+        :root {
+            --primary: #0f2942;
+            --accent: #c59b27;
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 30px; }
+        
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            border-bottom: 4px solid var(--accent);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        header h1 { font-size: 22px; letter-spacing: 0.5px; }
+        header p { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+
+        .search-box { padding: 15px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .search-box input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+        .search-box input:focus { border-color: var(--primary); }
+
+        .container { padding: 15px; max-width: 800px; margin: auto; }
+        .law-card {
+            background: var(--card);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 12px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .law-card:active { transform: scale(0.98); }
+        .law-card h3 { color: var(--primary); font-size: 17px; margin-bottom: 5px; }
+        .law-card p { font-size: 13px; color: #64748b; }
+
+        #reader-view { display: none; padding: 15px; max-width: 800px; margin: auto; }
+        .back-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .article-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            line-height: 1.7;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .article-box h2 { color: var(--primary); border-bottom: 2px solid var(--accent); padding-bottom: 8px; margin-bottom: 15px; font-size: 19px; }
+        .article { margin-bottom: 15px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
+        .article strong { color: var(--primary); display: block; margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>⚖️ Law Library</h1>
+    <p>የኢትዮጵያ ህጎች እና የሰበር ውሳኔዎች ማህደር</p>
+</header>
+
+<div id="home-view">
+    <div class="search-box">
+        <input type="text" id="searchInput" onkeyup="filterLaws()" placeholder="ህግ ይፈልጉ (ለምሳሌ፡ ህገ-መንግስት፣ ወንጀል...)">
+    </div>
+
+    <div class="container" id="lawList">
+        <div class="law-card" onclick="openLaw('constitution')">
+            <h3>1. የኢፌዴሪ ህገ-መንግስት (1987 ዓ.ም)</h3>
+            <p>የኢትዮጵያ ፌዴራላዊ ዲሞክራሲያዊ ሪፐብሊክ የበላይ ህግ</p>
+        </div>
+
+        <div class="law-card" onclick="openLaw('criminal')">
+            <h3>2. የኢፌዴሪ የወንጀል ህግ (1996 ዓ.ም)</h3>
+            <p>አዋጅ ቁጥር 414/1996 - የወንጀል ድርጊቶችና ቅጣቶች</p>
+        </div>
+
+        <div class="law-card" onclick="openLaw('civil')">
+            <h3>3. የኢትዮጵያ የፍትሐብሔር ህግ (1952 ዓ.ም)</h3>
+            <p>አዋጅ ቁጥር 165/1952 - የሰዎች፣ የውል እና የንብረት ህግ</p>
+        </div>
+
+        <div class="law-card" onclick="openLaw('civil_proc')">
+            <h3>4. የፍትሐብሔር ስነ-ስርዓት ህግ (1958 ዓ.ም)</h3>
+            <p>የፍትሐብሔር ክርክሮች አመራር እና የፍርድ ቤት ስነ-ስርዓት</p>
+        </div>
+    </div>
+</div>
+
+<div id="reader-view">
+    <button class="back-btn" onclick="goBack()">⬅ ወደ ኋላ ተመለስ</button>
+    <div class="article-box" id="lawContent"></div>
+</div>
+
+<script>
+    const lawsData = {
+        constitution: {
+            title: "የኢፌዴሪ ህገ-መንግስት (አዋጅ ቁጥር 1/1987)",
+            articles: [
+                { num: "አንቀጽ 1፡ የመንግስት አወቃቀር", text: "ይህ ህገ-መንግስት ፌዴራላዊና ዲሞክራሲያዊ የመንግስት አወቃቀር ይደነግጋል። በዚህ መሰረት የኢትዮጵያ መንግስት የኢትዮጵያ ፌዴራላዊ ዲሞክራሲያዊ ሪፐብሊክ በመባል ይጠራል።" },
+                { num: "አንቀጽ 9፡ የህገ-መንግስት የበላይነት", text: "1. ህገ-መንግስቱ የሀገሪቱ የበላይ ህግ ነው። ማንኛውም ህግ፣ ልማዳዊ አሰራር፣ እንዲሁም የመንግስት አካል ወይም ባለስልጣን ውሳኔ ከዚህ ህገ-መንግስት ጋር የሚቃረን ከሆነ ተፈጻሚነት አይኖረውም።" },
+                { num: "አንቀጽ 13፡ መሰረታዊ መብቶችና ነጻነቶች", text: "በዚህ ምዕራፍ የተዘረዘሩት መሰረታዊ መብቶችና ነጻነቶች የኢትዮጵያ ከተቀበለቻቸው አለም አቀፍ የሰብአዊ መብቶች ህግጋት ጋር በተጣጣመ መንገድ ይተረጎማሉ።" }
+            ]
+        },
+        criminal: {
+            title: "የኢፌዴሪ የወንጀል ህግ (አዋጅ ቁጥር 414/1996)",
+            articles: [
+                { num: "አንቀጽ 1፡ ዓላማ", text: "የወንጀል ህግ ዓላማ ለጠቅላላው ጥቅም ሲባል የሀገሪቱን የመንግስት፣ የህዝቦቿንና የነዋሪዎቿን ሰላም፣ ደህንነት፣ ስርዓት፣ መብትና ጥቅም መጠበቅና ማረጋገጥ ነው።" },
+                { num: "አንቀጽ 2፡ የህጋዊነት መርህ (Principle of Legality)", text: "በወንጀል ህግ በግልጽ ያልተደነገገን ድርጊት እንደ ወንጀል በመቁጠር ማንንም ሰው መቅጣት አይቻልም።" }
+            ]
+        },
+        civil: {
+            title: "የኢትዮጵያ የፍትሐብሔር ህግ (አዋጅ ቁጥር 165/1952)",
+            articles: [
+                { num: "አንቀጽ 1፡ ሰብአዊ መብት", text: "ማንኛውም ሰው ከተወለደበት ጊዜ ጀምሮ የመብት ባለቤት ነው።" },
+                { num: "አንቀጽ 1675፡ የውል ትርጉም", text: "ውል ማለት ሁለት ወይም ከዚያ በላይ የሆኑ ሰዎች በመካከላቸው የንብረት ግዴታን ለመፍጠር፣ ለመለወጥ ወይም ለማስቀረት የሚያደርጉት ስምምነት ነው።" }
+            ]
+        },
+        civil_proc: {
+            title: "የፍትሐብሔር ስነ-ስርዓት ህግ (1958 ዓ.ም)",
+            articles: [
+                { num: "አንቀጽ 4፡ የፍርድ ቤቶች ስልጣን", text: "ፍርድ ቤቶች በህግ በግልጽ ያልተከለከሉትን ማንኛውንም የፍትሐብሔር ክርክሮች የማየት ስልጣን አላቸው።" },
+                { num: "አንቀጽ 33፡ የመክሰስ መብት (Cause of Action)", text: "ማንኛውም ሰው በክርክሩ ላይ ህጋዊ ጥቅም (Vested Interest) ከሌለው በቀር ከሳሽ ሆኖ መቅረብ አይችልም።" }
+            ]
+        }
+    };
+
+    function openLaw(lawKey) {
+        const law = lawsData[lawKey];
+        let html = `<h2>${law.title}</h2>`;
+        law.articles.forEach(art => {
+            html += `<div class="article"><strong>${art.num}</strong><p>${art.text}</p></div>`;
+        });
+        document.getElementById('lawContent').innerHTML = html;
+        document.getElementById('home-view').style.display = 'none';
+        document.getElementById('reader-view').style.display = 'block';
+        window.scrollTo(0, 0);
+    }
+
+    function goBack() {
+        document.getElementById('reader-view').style.display = 'none';
+        document.getElementById('home-view').style.display = 'block';
+    }
+
+    function filterLaws() {
+        const input = document.getElementById('searchInput').value.toLowerCase();
+        const cards = document.getElementsByClassName('law-card');
+        for (let i = 0; i < cards.length; i++) {
+            const text = cards[i].innerText.toLowerCase();
+            cards[i].style.display = text.includes(input) ? "" : "none";
+        }
+    }
+</script>
+
+</body>
+</html>
