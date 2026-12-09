@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Law Library - የኢትዮጵያ ህግ ማህደር</title>
+    <link rel="manifest" href="manifest.json">
     <style>
         :root {
             --primary: #0f2942;
@@ -178,6 +179,10 @@
             const text = cards[i].innerText.toLowerCase();
             cards[i].style.display = text.includes(input) ? "" : "none";
         }
+    }
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js');
     }
 </script>
 
